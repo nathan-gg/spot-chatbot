@@ -1,4 +1,5 @@
 """
+
 Spot: The Spotify Chatbot
 IAT360 Final Project
 
@@ -38,13 +39,14 @@ print("Loading Spotify songs database...")
 spotify_df = pd.read_csv('spotify_songs.csv')
 
 # Remove duplicates based on track name and artist name
-spotify_df = spotify_df.drop_duplicates(subset=["track_name", "track_artist"])
+spotify_df = spotify_df.drop_duplicates(subset=["track_name", "track_artist", "track_album_release_date"])
 
 documents = spotify_df.apply(
     lambda row: f"""Song: {row['track_name']},
         Album: {row['track_album_name']},
         Album Release Date: {row['track_album_release_date']},
         Artist: {row['track_artist']}, 
+        Popularity: {row['track_popularity']},
         Playlist Genre: {row['playlist_genre']},
         Playlist Subgenre: {row['playlist_subgenre']},
         Danceability: {row['danceability']},
@@ -93,9 +95,9 @@ def generate_intro(query):
 
     system_prompt = (
         "You are Spot, a friendly music recommendation chatbot."
-        "Respond to the user in 1–2 natural sentences."
+        "Respond to the user in 1–3 natural sentences."
         "Do NOT list songs. Do NOT number anything. Do NOT name any songs. Do NOT name any artists. Do NOT name any musicians. Do NOT name any famous works."
-        "Just give a short, warm message that leads into suggestions."
+        "Just give a short, warm and friendly message that leads into the list of recommended songs"
     )
 
     prompt = f"<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n{system_prompt}\n" \
@@ -104,7 +106,7 @@ def generate_intro(query):
 
     intro = llm(
         prompt,
-        max_new_tokens=45,
+        max_new_tokens=60,
         do_sample=True,
         temperature=0.7
     )[0]["generated_text"]
@@ -156,8 +158,6 @@ def chatbot():
         if user_input.lower() in ['quit', 'exit', 'bye', 'goodbye']:
             print("\nSpot: Thanks for chatting! Goodbye!")
             break
-        # elif user_input.lower() in ['test']:
-        #     test_chatbot()
         elif not user_input:
             print("Spot: Please ask me something!\n")
             continue
